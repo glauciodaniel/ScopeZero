@@ -1,276 +1,320 @@
-# Agente de Precificação de Projetos de IA - Versão 0
+# ScopeZero - Gerador de Propostas Comerciais de Discovery
 
-Sistema modular em Python para classificação de projetos de IA, avaliação de maturidade organizacional e geração de estimativas financeiras baseadas em regras claras de negócio.
+Sistema web profissional para geração de propostas comerciais da **Fase 0 – Discovery** de projetos de Inteligência Artificial.
 
-## Visão Geral
+## 📋 Sobre o Projeto
 
-Este agente implementa uma fundação sólida e local para precificação de projetos de IA, seguindo princípios de Clean Architecture e type hinting rigoroso. A Versão 0 foca na lógica de negócios pura, sem dependências de LLMs ou integrações externas.
+O ScopeZero é uma aplicação web completa que transforma o processo de criação de propostas comerciais de Discovery em um fluxo automatizado e profissional. O sistema calcula automaticamente tier, investimento, prazo e gera um texto completo de proposta comercial usando Inteligência Artificial.
 
-### Funcionalidades
+## 🏗️ Arquitetura
 
-1. **Classificação de Projetos**: Determina se o projeto é Discovery, PoC ou Projeto Completo
-2. **Avaliação de Maturidade**: Calcula multiplicador baseado na complexidade organizacional
-3. **Estimativa Financeira**: Gera faixa de preço ajustada pela maturidade organizacional
+O projeto é composto por:
 
-## Requisitos
+- **Backend**: FastAPI (Python) - API REST para processamento e geração de propostas
+- **Frontend**: React + TypeScript - Interface web moderna e responsiva
+- **LLM Integration**: Integração com OpenAI para geração de texto de proposta
 
-- Python 3.11 ou superior
-- pip (gerenciador de pacotes Python)
+## 📁 Estrutura do Projeto
 
-## Instalação
-
-1. Clone ou baixe este repositório
-
-2. (Opcional) Crie um ambiente virtual:
-```bash
-python -m venv venv
-source venv/bin/activate  # No Windows: venv\Scripts\activate
+```
+ScopeZero/
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py              # FastAPI app principal
+│   │   ├── models.py            # Modelos Pydantic
+│   │   └── logic/
+│   │       ├── __init__.py
+│   │       ├── discovery.py     # Lógica de cálculo
+│   │       └── parameter_mapper.py  # Mapeamento de parâmetros
+│   └── utils/
+│       ├── __init__.py
+│       └── proposal_generator.py  # Geração de proposta via LLM
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   ├── components/
+│   │   │   ├── DiscoveryForm.tsx
+│   │   │   └── ProposalOutput.tsx
+│   │   └── services/
+│   │       └── api.ts
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── src/                          # Código original do CLI (reutilizado)
+├── requirements.txt
+└── README.md
 ```
 
-3. Instale as dependências:
+## 🚀 Instalação e Configuração
+
+### Pré-requisitos
+
+- Python 3.8 ou superior
+- Node.js 18 ou superior
+- npm ou yarn
+- Chave de API do Google Gemini (já configurada no arquivo .env)
+
+### Backend
+
+1. **Instalar dependências Python:**
+
 ```bash
+# Criar ambiente virtual (recomendado)
+python -m venv venv
+
+# Ativar ambiente virtual
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+
+# Instalar dependências
 pip install -r requirements.txt
 ```
 
-## Uso
+2. **Configurar API Key do Google Gemini:**
 
-### Interface de Linha de Comando (CLI)
-
-Execute o agente de forma interativa:
+O arquivo `.env` já contém a chave de API configurada. Se precisar alterar ou configurar manualmente:
 
 ```bash
-python -m src.main
+# Windows (PowerShell):
+$env:GOOGLE_GEMINI_API_KEY="sua-chave-aqui"
+
+# Windows (CMD):
+set GOOGLE_GEMINI_API_KEY=sua-chave-aqui
+
+# Linux/Mac:
+export GOOGLE_GEMINI_API_KEY="sua-chave-aqui"
 ```
 
-O sistema irá guiá-lo através de duas etapas:
+**Nota:** O arquivo `.env` está no `.gitignore` e não será commitado. Se a API key não estiver configurada, o sistema usará um template estático para gerar a proposta.
 
-#### Etapa 1: Classificação do Projeto
-Responda 4 perguntas usando escala de 1-3:
-- **Impacto**: Impacto esperado no negócio (1=Baixo, 2=Médio, 3=Alto)
-- **Clareza**: Clareza de requisitos e objetivos (1=Baixo, 2=Médio, 3=Alto)
-- **Escopo**: Tamanho e complexidade técnica (1=Baixo, 2=Médio, 3=Alto)
-- **Urgência**: Sensibilidade ao tempo (1=Baixo, 2=Médio, 3=Alto)
+**Importante:** O arquivo `.env` já foi criado com a chave de API do Google Gemini. O sistema carrega automaticamente as variáveis do arquivo `.env` usando `python-dotenv`. Se preferir, você também pode configurar manualmente as variáveis de ambiente do sistema.
 
-#### Etapa 2: Avaliação de Maturidade
-Responda 4 perguntas usando escala de 1-5:
-- **Maturidade de Dados**: Infraestrutura e qualidade (1=Ad-hoc ... 5=Otimizado)
-- **Compliance**: Governança regulatória (1=Ad-hoc ... 5=Otimizado)
-- **Auditoria**: Capacidade de transparência (1=Ad-hoc ... 5=Otimizado)
-- **Complexidade Organizacional**: Stakeholders e processos (1=Ad-hoc ... 5=Otimizado)
-
-### Exemplo de Uso
+3. **Executar o servidor:**
 
 ```bash
-$ python -m src.main
+# Opção 1: Usando o script helper (recomendado)
+cd backend
+python run_server.py
 
-======================================================================
- AGENTE DE PRECIFICAÇÃO DE PROJETOS DE IA - VERSÃO 0
-======================================================================
-
-Bem-vindo ao sistema de estimativa de preços para projetos de IA.
-Este agente irá:
-  1. Classificar seu projeto (Discovery, PoC ou Projeto Completo)
-  2. Avaliar a maturidade organizacional
-  3. Gerar uma estimativa de preço personalizada
-
-----------------------------------------------------------------------
-
-======================================================================
- ETAPA 1: CLASSIFICAÇÃO DO PROJETO
-======================================================================
-
-...
+# Opção 2: Usando uvicorn diretamente (a partir do diretório raiz)
+uvicorn backend.app.main:app --reload --port 8000
 ```
 
-## Estrutura do Projeto
+O servidor estará disponível em: `http://localhost:8000`
 
-```
-.
-├── src/
-│   ├── __init__.py          # Inicialização do pacote
-│   ├── models.py            # Dataclasses para inputs e outputs
-│   ├── classification.py    # Lógica de classificação do projeto
-│   ├── org_maturity.py      # Cálculo do multiplicador de maturidade
-│   ├── estimation.py        # Cálculo final de preço
-│   └── main.py             # Interface CLI e orquestração
-├── tests/
-│   ├── __init__.py
-│   └── test_core.py        # Testes unitários com pytest
-├── requirements.txt         # Dependências do projeto
-└── README.md               # Este arquivo
-```
+### Frontend
 
-## Lógica de Negócio
-
-### 1. Classificação de Projetos
-
-**Entrada**: 4 dimensões em escala 1-3
-
-**Lógica**: Sistema de pontuação ponderada
-- Impacto: 30%
-- Clareza: 25%
-- Escopo: 25%
-- Urgência: 20%
-
-**Saída**: Categoria baseada no score
-- **Discovery** (≤ 1.7): Fase exploratória, definição de requisitos
-- **PoC** (1.7 - 2.4): Validação técnica, demonstração de valor
-- **Project** (> 2.4): Implementação completa, operacionalização
-
-### 2. Avaliação de Maturidade
-
-**Entrada**: 4 dimensões em escala 1-5 (inspirado em NIST AI RMF e ISO 42001)
-
-**Lógica**: Score ponderado
-- Maturidade de Dados: 30%
-- Compliance: 30%
-- Auditoria: 20%
-- Complexidade Organizacional: 20%
-
-**Saída**: Multiplicador de 1.0 a 2.5
-- 1.0-1.3: Baixa complexidade (startup, governança mínima)
-- 1.3-1.7: Média-baixa (organização crescente)
-- 1.7-2.0: Média (organização estabelecida)
-- 2.0-2.3: Média-alta (grande organização)
-- 2.3-2.5: Alta (enterprise/regulado)
-
-### 3. Estimativa de Preço
-
-**Faixas Base** (antes do multiplicador):
-- **Discovery**: R$ 5.000 - R$ 20.000
-- **PoC**: R$ 15.000 - R$ 60.000
-- **Project**: R$ 50.000 - R$ 250.000
-
-**Cálculo Final**:
-```
-Preço Final = Preço Base × Multiplicador de Maturidade
-```
-
-O multiplicador ajusta o preço para refletir:
-- Requisitos de governança e compliance
-- Complexidade da infraestrutura de dados
-- Necessidades de auditoria e transparência
-- Overhead de coordenação organizacional
-
-## Testes
-
-Execute os testes unitários:
+1. **Instalar dependências:**
 
 ```bash
-pytest tests/ -v
+cd frontend
+npm install
 ```
 
-Execute com cobertura:
+2. **Executar o servidor de desenvolvimento:**
 
 ```bash
-pytest tests/ --cov=src --cov-report=html
+npm run dev
 ```
 
-Os testes cobrem:
-- Validação de inputs
-- Lógica de classificação
-- Cálculo de multiplicadores
-- Estimativa de preços
-- Casos extremos e boundaries
-- Workflow completo de ponta a ponta
+O frontend estará disponível em: `http://localhost:3000`
 
-## Características Técnicas
+## 📖 Como Usar
 
-### Clean Architecture
-- Separação clara de responsabilidades
-- Módulos independentes e testáveis
-- Funções puras sem efeitos colaterais
-- Lógica de negócio isolada de I/O
+### 1. Acessar a Interface Web
 
-### Type Safety
-- Type hints rigorosos em todas as funções
-- Dataclasses com validação automática
-- Literal types para categorias
-- Validação de ranges em tempo de execução
+Abra seu navegador e acesse: `http://localhost:3000`
 
-### Code Quality
-- Docstrings detalhadas (Google style)
-- Nomenclatura clara e descritiva
-- Seguindo PEP 8
-- Comentários explicativos em lógica complexa
+### 2. Preencher o Formulário
 
-## Exemplos de Cenários
+O formulário contém três seções principais:
 
-### Cenário 1: Startup Explorando IA
+**Dados do Cliente:**
+- Nome do Cliente
+- Segmento
+- Tamanho da Empresa (Pequena, Média, Grande, Enterprise Regulada)
+- Pessoa de Contato
+- Cargo
+
+**Informações do Projeto:**
+- Ideia Inicial do Projeto
+
+**Parâmetros de Avaliação (escala 1-5):**
+- Nível de Regulação
+- Importância Estratégica
+- Amplitude do Escopo
+- Urgência
+- Maturidade em IA
+
+### 3. Gerar Proposta
+
+Clique no botão **"Gerar Proposta de Discovery"** e aguarde o processamento.
+
+### 4. Visualizar Resultados
+
+A proposta gerada incluirá:
+
+- **Tier**: Light, Standard ou Enterprise
+- **Faixa de Investimento**: Valores mínimo e máximo em R$
+- **Prazo Estimado**: Número de semanas
+- **Justificativa**: Explicação dos cálculos
+- **Proposta Comercial Completa**: Texto formatado em markdown com:
+  - Título
+  - Contexto e Objetivo
+  - Escopo da Fase 0 – Discovery
+  - Entregáveis Detalhados
+  - Metodologia de Trabalho
+  - Cronograma Estimado
+  - Faixa de Investimento
+  - Premissas e Limitações
+  - Próximos Passos
+
+## 🔧 API Endpoints
+
+### POST `/proposal/discovery`
+
+Gera uma proposta comercial de Discovery.
+
+**Request Body:**
+```json
+{
+  "client_name": "Empresa XYZ",
+  "client_segment": "Varejo",
+  "company_size": "media",
+  "regulation_level": 3,
+  "strategic_importance": 4,
+  "scope_breadth": 3,
+  "urgency": 2,
+  "ai_maturity": 2,
+  "initial_idea": "Sistema de recomendação para e-commerce",
+  "contact_person": "João Silva",
+  "contact_role": "CTO"
+}
 ```
-Inputs:
-  Projeto: impacto=1, clareza=1, escopo=1, urgencia=2
-  Maturidade: dados=1, compliance=1, auditoria=1, complexidade=1
 
-Resultado:
-  Categoria: Discovery
-  Multiplicador: 1.0x
-  Faixa: R$ 5.000,00 - R$ 20.000,00
+**Response:**
+```json
+{
+  "tier": "standard",
+  "min_investment": 15000.0,
+  "max_investment": 40000.0,
+  "estimated_weeks": 4,
+  "justification": "...",
+  "proposal_text": "# Proposta Comercial\n\n..."
+}
 ```
 
-### Cenário 2: Empresa Média Validando Solução
+### GET `/health`
+
+Endpoint de health check.
+
+### GET `/`
+
+Informações sobre a API.
+
+## 🧮 Lógica de Cálculo
+
+### Cálculo de Tier
+
+O tier é calculado combinando:
+- Tamanho da empresa (30%)
+- Nível de regulação (30%)
+- Importância estratégica (20%)
+- Amplitude do escopo (20%)
+
+**Classificação:**
+- **Light**: Score ≤ 2.5
+- **Standard**: 2.5 < Score ≤ 4.0
+- **Enterprise**: Score > 4.0
+
+### Cálculo de Investimento
+
+Baseado na lógica existente do sistema CLI:
+- Categoria: Discovery (base R$ 5.000 - R$ 20.000)
+- Multiplicador de maturidade: 1.0x - 2.5x
+- Ajustado por complexidade organizacional
+
+### Cálculo de Semanas
+
+Fórmula: `(scope_breadth + urgency) / 2 * multiplicador_tamanho`
+
+**Multiplicadores por tamanho:**
+- Pequena: 0.8x
+- Média: 1.0x
+- Grande: 1.2x
+- Enterprise: 1.5x
+
+**Range:** 2-8 semanas
+
+## 🔐 Segurança e Configuração
+
+- **CORS**: Configurado para permitir requisições do frontend (em produção, especificar origens permitidas)
+- **API Key**: Armazenada via variável de ambiente (nunca commitar no código)
+- **Validação**: Todos os inputs são validados via Pydantic
+
+## 🛠️ Desenvolvimento
+
+### Executar Testes
+
+```bash
+# Backend
+pytest
+
+# Frontend (quando implementado)
+cd frontend
+npm test
 ```
-Inputs:
-  Projeto: impacto=2, clareza=2, escopo=2, urgencia=2
-  Maturidade: dados=3, compliance=3, auditoria=2, complexidade=3
 
-Resultado:
-  Categoria: PoC
-  Multiplicador: 1.7x
-  Faixa: R$ 25.500,00 - R$ 102.000,00
+### Build de Produção
+
+```bash
+# Frontend
+cd frontend
+npm run build
 ```
 
-### Cenário 3: Enterprise com Alto Compliance
-```
-Inputs:
-  Projeto: impacto=3, clareza=3, escopo=3, urgencia=3
-  Maturidade: dados=5, compliance=5, auditoria=5, complexidade=5
+Os arquivos estáticos estarão em `frontend/dist/`
 
-Resultado:
-  Categoria: Project
-  Multiplicador: 2.5x
-  Faixa: R$ 125.000,00 - R$ 625.000,00
-```
+## 📝 Notas Importantes
 
-## Roadmap Futuro
+1. **Sem Banco de Dados**: O sistema não utiliza banco de dados. Todas as propostas são geradas sob demanda.
 
-Esta é a **Versão 0** - fundação para expansões futuras:
+2. **Sem Autenticação**: A versão atual não possui autenticação. Em produção, considere adicionar.
 
-### Versão 1: Inteligência Aumentada
-- [ ] Integração com LLMs para análise de descrições textuais
-- [ ] Extração automática de requisitos de documentos
-- [ ] Geração de relatórios detalhados em linguagem natural
+3. **Extensibilidade**: O código foi estruturado para facilitar extensões futuras (PoC, Projeto Completo).
 
-### Versão 2: Dados Históricos
-- [ ] Banco de dados de projetos anteriores
-- [ ] Machine learning para refinamento de estimativas
-- [ ] Análise de tendências e padrões
+4. **LLM Opcional**: O sistema funciona sem API key da OpenAI, usando templates estáticos.
 
-### Versão 3: Integrações
-- [ ] API REST para integração com sistemas externos
-- [ ] Interface web responsiva
-- [ ] Exportação para Excel/PDF
-- [ ] Integração com ferramentas de gestão de projetos
+## 🐛 Troubleshooting
 
-### Versão 4: Governança Avançada
-- [ ] Templates de compliance por indústria
-- [ ] Checklists de auditoria automatizados
-- [ ] Recomendações de frameworks (NIST, ISO, etc.)
+### Erro de conexão com backend
 
-## Suporte e Contribuição
+- Verifique se o backend está rodando em `http://localhost:8000`
+- Verifique as configurações de CORS no backend
+- Verifique o console do navegador para erros de CORS
 
-Para reportar bugs ou sugerir melhorias, abra uma issue no repositório.
+### Erro ao gerar proposta com LLM
 
-## Licença
+- Verifique se a variável de ambiente `OPENAI_API_KEY` está configurada
+- O sistema automaticamente usa template estático se houver erro
 
-Este projeto está em desenvolvimento interno. Todos os direitos reservados.
+### Erro de importação no backend
 
-## Autores
+- Certifique-se de estar executando a partir do diretório correto
+- Verifique se o Python path inclui o diretório raiz do projeto
 
-Desenvolvido por Arquitetos de Software Sênior especializados em IA e Clean Architecture.
+## 📄 Licença
+
+Este projeto é de uso interno.
+
+## 👥 Contribuição
+
+Para contribuir com o projeto, siga as boas práticas de código e documentação.
 
 ---
 
-**Versão**: 0.1.0
-**Data**: Novembro 2025
-**Python**: 3.11+
+**Desenvolvido com ❤️ para facilitar a criação de propostas comerciais profissionais de Discovery.**
