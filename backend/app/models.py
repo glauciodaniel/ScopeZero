@@ -61,3 +61,33 @@ class DiscoveryResponse(BaseModel):
             }
         }
 
+
+class AgenticDiscoveryResponse(BaseModel):
+    """Response model for Agentic Discovery proposal with extended insights."""
+    
+    tier: Tier = Field(..., description="Tier do projeto (light/standard/enterprise)")
+    min_investment: float = Field(..., description="Investimento mínimo em R$")
+    max_investment: float = Field(..., description="Investimento máximo em R$")
+    estimated_weeks: int = Field(..., description="Semanas estimadas")
+    justification: str = Field(..., description="Justificativa do cálculo")
+    proposal_text: str = Field(..., description="Texto completo da proposta em markdown")
+    
+    # Campos adicionais da versão agentic
+    analysis_insights: str = Field(..., description="Insights gerados pela análise inteligente")
+    validation_suggestions: str = Field(default="", description="Sugestões de refinamento dos parâmetros")
+    calculation_reasoning: str = Field(..., description="Raciocínio detalhado por trás dos cálculos")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "tier": "standard",
+                "min_investment": 15000.0,
+                "max_investment": 40000.0,
+                "estimated_weeks": 4,
+                "justification": "Projeto classificado como Standard devido a...",
+                "proposal_text": "# Proposta Comercial\n\n...",
+                "analysis_insights": "Análise identificou padrões interessantes...",
+                "validation_suggestions": "Sugestão: considerar aumentar urgência...",
+                "calculation_reasoning": "O cálculo considerou fatores adicionais..."
+            }
+        }

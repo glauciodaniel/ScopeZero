@@ -12,7 +12,43 @@ O projeto é composto por:
 
 - **Backend**: FastAPI (Python) - API REST para processamento e geração de propostas
 - **Frontend**: React + TypeScript - Interface web moderna e responsiva
-- **LLM Integration**: Integração com OpenAI para geração de texto de proposta
+- **LLM Integration**: Integração com Google Gemini para geração de texto de proposta
+
+### Versões Disponíveis
+
+O ScopeZero possui duas versões da API:
+
+1. **Versão Padrão** (`POST /proposal/discovery`): Versão original com cálculos determinísticos e geração de proposta via LLM
+2. **Versão Agentic** (`POST /proposal/discovery/agentic`): Nova versão com arquitetura multi-agent usando LangChain
+
+#### Arquitetura Agentic (Multi-Agent)
+
+A versão agentic utiliza um **Agent Orquestrador** que coordena múltiplos **Agents Especializados**:
+
+```
+Orquestrador Agent
+├── Analysis Agent (Análise e Validação)
+│   ├── Validação de consistência de parâmetros
+│   ├── Análise de contexto do segmento
+│   └── Geração de insights inteligentes
+├── Calculation Agent (Cálculos Inteligentes)
+│   ├── Cálculo de tier com raciocínio explicável
+│   ├── Ajustes contextuais baseados em insights
+│   └── Justificativas detalhadas
+└── Proposal Agent (Geração de Proposta)
+    ├── Context Agent (Contexto e Objetivo)
+    ├── Scope Agent (Escopo e Entregáveis)
+    ├── Methodology Agent (Metodologia)
+    └── Timeline Agent (Cronograma)
+```
+
+**Melhorias da Versão Agentic:**
+
+- **Análise Inteligente**: Validação contextual, identificação de padrões e sugestões de refinamento
+- **Cálculos Sofisticados**: Raciocínio explicável, ajustes contextuais e justificativas detalhadas
+- **Geração Personalizada**: Seções geradas por agents especializados, maior personalização e consistência
+
+A versão padrão permanece 100% funcional e disponível para uso.
 
 ## 📁 Estrutura do Projeto
 
@@ -23,13 +59,35 @@ ScopeZero/
 │   │   ├── __init__.py
 │   │   ├── main.py              # FastAPI app principal
 │   │   ├── models.py            # Modelos Pydantic
+│   │   ├── routers/             # Routers da API
+│   │   │   ├── __init__.py
+│   │   │   └── agentic.py       # Router versão agentic
 │   │   └── logic/
 │   │       ├── __init__.py
 │   │       ├── discovery.py     # Lógica de cálculo
 │   │       └── parameter_mapper.py  # Mapeamento de parâmetros
+│   ├── agents/                  # Agents especializados (versão agentic)
+│   │   ├── __init__.py
+│   │   ├── orchestrator.py      # Agent orquestrador
+│   │   ├── analysis_agent.py    # Agent de análise
+│   │   ├── calculation_agent.py # Agent de cálculos
+│   │   ├── proposal_agent.py    # Agent coordenador de proposta
+│   │   ├── tools/               # Ferramentas para agents
+│   │   │   ├── validation_tools.py
+│   │   │   ├── calculation_tools.py
+│   │   │   └── knowledge_tools.py
+│   │   ├── prompts/             # Prompts especializados
+│   │   │   ├── analysis_prompts.py
+│   │   │   ├── calculation_prompts.py
+│   │   │   └── proposal_prompts.py
+│   │   └── proposal_specialists/ # Sub-agents especializados
+│   │       ├── context_agent.py
+│   │       ├── scope_agent.py
+│   │       ├── methodology_agent.py
+│   │       └── timeline_agent.py
 │   └── utils/
 │       ├── __init__.py
-│       └── proposal_generator.py  # Geração de proposta via LLM
+│       └── proposal_generator.py  # Geração de proposta via LLM (versão padrão)
 ├── frontend/
 │   ├── src/
 │   │   ├── App.tsx
@@ -55,6 +113,7 @@ ScopeZero/
 - Node.js 18 ou superior
 - npm ou yarn
 - Chave de API do Google Gemini (já configurada no arquivo .env)
+- LangChain e dependências (instaladas automaticamente via requirements.txt)
 
 ### Backend
 
@@ -68,7 +127,7 @@ python -m venv venv
 # Windows:
 venv\Scripts\activate
 # Linux/Mac:
-source venv/bin/activate
+source venv/Scripts/activate
 
 # Instalar dependências
 pip install -r requirements.txt
@@ -134,6 +193,7 @@ Abra seu navegador e acesse: `http://localhost:3000`
 O formulário contém três seções principais:
 
 **Dados do Cliente:**
+
 - Nome do Cliente
 - Segmento
 - Tamanho da Empresa (Pequena, Média, Grande, Enterprise Regulada)
@@ -141,9 +201,11 @@ O formulário contém três seções principais:
 - Cargo
 
 **Informações do Projeto:**
+
 - Ideia Inicial do Projeto
 
 **Parâmetros de Avaliação (escala 1-5):**
+
 - Nível de Regulação
 - Importância Estratégica
 - Amplitude do Escopo
@@ -177,9 +239,10 @@ A proposta gerada incluirá:
 
 ### POST `/proposal/discovery`
 
-Gera uma proposta comercial de Discovery.
+Gera uma proposta comercial de Discovery (versão padrão).
 
 **Request Body:**
+
 ```json
 {
   "client_name": "Empresa XYZ",
@@ -197,6 +260,7 @@ Gera uma proposta comercial de Discovery.
 ```
 
 **Response:**
+
 ```json
 {
   "tier": "standard",
@@ -207,6 +271,34 @@ Gera uma proposta comercial de Discovery.
   "proposal_text": "# Proposta Comercial\n\n..."
 }
 ```
+
+### POST `/proposal/discovery/agentic`
+
+Gera uma proposta comercial de Discovery usando arquitetura agentic (versão avançada).
+
+**Request Body:** (mesmo formato da versão padrão)
+
+**Response:**
+
+```json
+{
+  "tier": "standard",
+  "min_investment": 15000.0,
+  "max_investment": 40000.0,
+  "estimated_weeks": 4,
+  "justification": "...",
+  "proposal_text": "# Proposta Comercial\n\n...",
+  "analysis_insights": "Análise identificou padrões interessantes...",
+  "validation_suggestions": "Sugestão: considerar aumentar urgência...",
+  "calculation_reasoning": "O cálculo considerou fatores adicionais..."
+}
+```
+
+**Campos Adicionais:**
+
+- `analysis_insights`: Insights gerados pela análise inteligente
+- `validation_suggestions`: Sugestões de refinamento dos parâmetros
+- `calculation_reasoning`: Raciocínio detalhado por trás dos cálculos
 
 ### GET `/health`
 
@@ -221,12 +313,14 @@ Informações sobre a API.
 ### Cálculo de Tier
 
 O tier é calculado combinando:
+
 - Tamanho da empresa (30%)
 - Nível de regulação (30%)
 - Importância estratégica (20%)
 - Amplitude do escopo (20%)
 
 **Classificação:**
+
 - **Light**: Score ≤ 2.5
 - **Standard**: 2.5 < Score ≤ 4.0
 - **Enterprise**: Score > 4.0
@@ -234,6 +328,7 @@ O tier é calculado combinando:
 ### Cálculo de Investimento
 
 Baseado na lógica existente do sistema CLI:
+
 - Categoria: Discovery (base R$ 5.000 - R$ 20.000)
 - Multiplicador de maturidade: 1.0x - 2.5x
 - Ajustado por complexidade organizacional
@@ -243,6 +338,7 @@ Baseado na lógica existente do sistema CLI:
 Fórmula: `(scope_breadth + urgency) / 2 * multiplicador_tamanho`
 
 **Multiplicadores por tamanho:**
+
 - Pequena: 0.8x
 - Média: 1.0x
 - Grande: 1.2x
@@ -287,7 +383,77 @@ Os arquivos estáticos estarão em `frontend/dist/`
 
 3. **Extensibilidade**: O código foi estruturado para facilitar extensões futuras (PoC, Projeto Completo).
 
-4. **LLM Opcional**: O sistema funciona sem API key da OpenAI, usando templates estáticos.
+4. **LLM Opcional**: O sistema funciona sem API key do Google Gemini, usando templates estáticos.
+
+5. **Versões Disponíveis**:
+
+   - Versão padrão (`/proposal/discovery`): Mantida intacta e funcional
+   - Versão agentic (`/proposal/discovery/agentic`): Nova versão com arquitetura multi-agent
+   - Ambas as versões podem ser usadas independentemente
+
+6. **LangChain**: A versão agentic requer LangChain. Se não disponível, os agents usam fallbacks básicos.
+
+## 🧪 Testes
+
+### Teste Rápido via Script
+
+Execute o script de teste incluído:
+
+```bash
+# Certifique-se de que o servidor está rodando primeiro
+cd backend
+python run_server.py
+
+# Em outro terminal, execute os testes
+python test_api.py
+```
+
+### Teste Manual via cURL
+
+```bash
+# Health check
+curl http://localhost:8000/health
+
+# Versão padrão
+curl -X POST "http://localhost:8000/proposal/discovery" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "Empresa XYZ",
+    "client_segment": "Varejo",
+    "company_size": "media",
+    "regulation_level": 3,
+    "strategic_importance": 4,
+    "scope_breadth": 3,
+    "urgency": 2,
+    "ai_maturity": 2,
+    "initial_idea": "Sistema de recomendação",
+    "contact_person": "João Silva",
+    "contact_role": "CTO"
+  }'
+
+# Versão agentic
+curl -X POST "http://localhost:8000/proposal/discovery/agentic" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "Empresa XYZ",
+    "client_segment": "Varejo",
+    "company_size": "media",
+    "regulation_level": 3,
+    "strategic_importance": 4,
+    "scope_breadth": 3,
+    "urgency": 2,
+    "ai_maturity": 2,
+    "initial_idea": "Sistema de recomendação",
+    "contact_person": "João Silva",
+    "contact_role": "CTO"
+  }'
+```
+
+### Documentação Interativa
+
+Acesse a documentação Swagger em: `http://localhost:8000/docs`
+
+Para mais detalhes sobre testes, consulte [TESTING.md](TESTING.md)
 
 ## 🐛 Troubleshooting
 
@@ -299,13 +465,25 @@ Os arquivos estáticos estarão em `frontend/dist/`
 
 ### Erro ao gerar proposta com LLM
 
-- Verifique se a variável de ambiente `OPENAI_API_KEY` está configurada
-- O sistema automaticamente usa template estático se houver erro
+- Verifique se a variável de ambiente `GOOGLE_GEMINI_API_KEY` está configurada
+- O sistema automaticamente usa template estático se houver erro ou se a API key não estiver disponível
 
 ### Erro de importação no backend
 
 - Certifique-se de estar executando a partir do diretório correto
 - Verifique se o Python path inclui o diretório raiz do projeto
+
+### Erro: "ModuleNotFoundError: No module named 'langchain'"
+
+```bash
+pip install langchain langchain-google-genai
+```
+
+### Erro ao testar versão agentic
+
+- Verifique se todas as dependências estão instaladas: `pip install -r requirements.txt`
+- O sistema funciona sem LangChain usando fallbacks básicos
+- Verifique os logs do servidor para erros específicos
 
 ## 📄 Licença
 

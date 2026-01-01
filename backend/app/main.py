@@ -29,6 +29,7 @@ from app.logic.discovery import (
     generate_justification
 )
 from utils.proposal_generator import generate_proposal_text
+from app.routers import agentic
 
 app = FastAPI(
     title="ScopeZero - Discovery Proposal API",
@@ -45,6 +46,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Incluir router agentic
+app.include_router(agentic.router)
+
 
 @app.get("/")
 async def root():
@@ -53,7 +57,8 @@ async def root():
         "message": "ScopeZero Discovery Proposal API",
         "version": "1.0.0",
         "endpoints": {
-            "POST /proposal/discovery": "Gera proposta comercial de Discovery"
+            "POST /proposal/discovery": "Gera proposta comercial de Discovery (versão padrão)",
+            "POST /proposal/discovery/agentic": "Gera proposta comercial de Discovery (versão agentic com agents especializados)"
         }
     }
 

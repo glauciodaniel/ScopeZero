@@ -1,0 +1,4 @@
+"""
+Prompts especializados para agents.
+"""
+

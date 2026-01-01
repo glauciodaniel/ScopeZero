@@ -1,0 +1,4 @@
+"""
+Ferramentas para agents.
+"""
+

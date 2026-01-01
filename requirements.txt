@@ -11,3 +11,7 @@ google-generativeai>=0.3.0
 
 # Carregar variáveis de ambiente do .env
 python-dotenv>=1.0.0
+
+# LangChain para orquestração de agents
+langchain>=0.1.0
+langchain-google-genai>=0.0.6
