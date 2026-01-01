@@ -6,6 +6,7 @@ import './App.css';
 
 function App() {
   const [result, setResult] = useState<DiscoveryResponse | null>(null);
+  const [clientData, setClientData] = useState<DiscoveryRequest | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -13,6 +14,7 @@ function App() {
     setIsLoading(true);
     setError(null);
     setResult(null);
+    setClientData(data);
 
     try {
       const response = await generateDiscoveryProposal(data);
@@ -42,7 +44,7 @@ function App() {
           </div>
         )}
 
-        {result && <ProposalOutput result={result} />}
+        {result && clientData && <ProposalOutput result={result} clientData={clientData} />}
       </main>
 
       <footer className="app-footer">

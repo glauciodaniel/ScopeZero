@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import Literal
 
 
@@ -89,5 +89,58 @@ class AgenticDiscoveryResponse(BaseModel):
                 "analysis_insights": "Análise identificou padrões interessantes...",
                 "validation_suggestions": "Sugestão: considerar aumentar urgência...",
                 "calculation_reasoning": "O cálculo considerou fatores adicionais..."
+            }
+        }
+
+
+class EmailRequest(BaseModel):
+    """Request model for sending proposal via email."""
+    
+    recipient_email: EmailStr = Field(..., description="E-mail do destinatário")
+    proposal_data: DiscoveryResponse = Field(..., description="Dados da proposta gerada")
+    client_data: DiscoveryRequest = Field(..., description="Dados do cliente")
+    
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "recipient_email": "cliente@empresa.com",
+                "proposal_data": {
+                    "tier": "standard",
+                    "min_investment": 15000.0,
+                    "max_investment": 40000.0,
+                    "estimated_weeks": 4,
+                    "justification": "Projeto classificado como Standard...",
+                    "proposal_text": "# Proposta Comercial\n\n..."
+                },
+                "client_data": {
+                    "client_name": "Empresa XYZ",
+                    "client_segment": "Varejo",
+                    "company_size": "media",
+                    "regulation_level": 3,
+                    "strategic_importance": 4,
+                    "scope_breadth": 3,
+                    "urgency": 2,
+                    "ai_maturity": 2,
+                    "initial_idea": "Sistema de recomendação",
+                    "contact_person": "João Silva",
+                    "contact_role": "CTO"
+                }
+            }
+        }
+
+
+class EmailResponse(BaseModel):
+    """Response model for email sending."""
+    
+    status: str = Field(..., description="Status do envio (success/error)")
+    message: str = Field(..., description="Mensagem de resposta")
+    status_code: int = Field(default=200, description="Código de status HTTP")
+    
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "status": "success",
+                "message": "E-mail enviado com sucesso",
+                "status_code": 200
             }
         }
